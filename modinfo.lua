@@ -8,7 +8,7 @@ name = en_zh("Better Crash Screen","更好的崩溃提示")
 
 author = "Niko"
 
-version = "2.5.6"
+version = "2.5.7"
 
 config = true
 -- Language = "en"
@@ -191,7 +191,7 @@ if config == true then
 				{ description = en_zh("Enabled","启用"), data = 1 },
 				{ description = en_zh("Disabled","禁用"), data = 0 },
 			},
-			default = 1,
+			default = 0,
 		},
 
 		Title(en_zh("Top Buttons","顶部按钮"), en_zh("Pick what mini buttons you want","选择你想要的小按钮")),
@@ -325,7 +325,7 @@ end
 -- English translation
 [[󰀏 What's New:
 
-󰀈 Changed default save button position
+󰀈 Tutorial button now disabled by default
 
 
 
