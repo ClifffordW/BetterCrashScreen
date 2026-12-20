@@ -110,6 +110,9 @@ AddClassPostConstruct(
 
 			local whichfile = modcause or "gamecrash"
 
+			-- strip characters Windows doesn't allow in file names (e.g. "Mod: Name")
+			whichfile = (string.gsub(whichfile, '[<>:"/\\|%?%*%c]', ""))
+
 			local file = "quick_log_" .. whichfile .. " " .. formattedDateTime .. ".txt"
 
 			TheSim:SetPersistentString("../" .. file, "\n\n"..userinfo.."\n\n"..text, false, function(succ)
@@ -119,7 +122,7 @@ AddClassPostConstruct(
 						TheSim:OpenDocumentsFolder()
 					end
 				else
-					print("Erorr: Unable to write console contents to " .. file("..!"))
+					print("Error: Unable to write console contents to " .. file .. "!")
 				end
 			end)
 		end
@@ -450,3 +453,31 @@ AddClassPostConstruct(
 		end
 	end
 )
+
+-- Shrink button labels that are wider than their button (e.g. "Disable Mod & Reload").
+local function FitButtonText(btn)
+	if not (btn and btn.text and btn.image and btn.image.GetSize) then
+		return
+	end
+	local iw = btn.image:GetSize()
+	local tw = btn.text:GetRegionSize()
+	local scale = (btn.image_scale and btn.image_scale[1]) or 1
+	local size = btn.size or btn.text.size
+	if not (iw and tw and size and tw > 0) then
+		return
+	end
+	local maxw = iw * scale * 0.8
+	if tw > maxw then
+		btn:SetTextSize(math.max(14, math.floor(size * maxw / tw)))
+	end
+end
+
+AddClassPostConstruct("widgets/scripterrorwidget", function(self)
+	for _, menu in ipairs({ self.menu, self.menu_new }) do
+		if menu and menu.items then
+			for _, btn in pairs(menu.items) do
+				pcall(FitButtonText, btn)
+			end
+		end
+	end
+end)

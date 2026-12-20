@@ -82,11 +82,7 @@ env.AddClassPostConstruct("widgets/scripterrorwidget",
                 {
                     text = STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].RECONNECT,
                     cb = function()
-                        local listing = TheNet:GetServerListing()
-
-                        local locationData = { bettercrashscr_cached_server = listing }
-                        local jsonString = json.encode(locationData)
-                        TheSim:SetPersistentString("BetterCrashScreen", jsonString, false)
+                        if BCS_Reconnect then BCS_Reconnect.Request() end
 
                         TheNet:Disconnect(true)
 

@@ -23,8 +23,8 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         MODCRASH = "%s Crashed!",
         SUSPECTEDMODS = "Likely Causes:\n",
         SUSPECTEDCONFLICTS = "Likely Mod Conflicts:\n",
-        MODALLQUIT = "Disable All Mods",
-        MODONEQUIT = "Disable Mod",
+        MODALLQUIT = "Disable All & Reload",
+        MODONEQUIT = "Disable Mod & Reload",
         RETURNTOMENU = "Return To Menu",
         GAMERELOAD = "Reload Game",
         RECONNECT = "Reconnect",
@@ -37,7 +37,7 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         SCRIPTERRORQUIT = "Exit Game",
         SCRIPTERRORMODWARNING = "This error may have occurred due to a mod you have enabled!",
         MODFORUMS = "Mod Forums",
-        MODQUIT = "Disable Mods",
+        MODQUIT = "Disable Mods & Reload",
         SCRIPTERRORRESTART = "Reload Save",
 
 
@@ -47,16 +47,18 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         TITLE_NORMALMODSDISABLED = "Mods are disabled!",
         NORMALMODSDISABLED = "Your mods are disabled would you like to re-enable them?.",
 
-        SAVEPERISTENTMODS_SAVE = "Save Mods",
-        SAVEPERISTENTMODS_CLEAR = "Clear Saved Mods"
+        SAVEPERISTENTMODS_SAVE = "Auto Re-enable: Off",
+        SAVEPERISTENTMODS_CLEAR = "Auto Re-enable: On",
+        CRASHCOUNT = "%s has crashed %d times in the last 7 days.",
+        SCROLLHINT = "Lines %d-%d of %d (mouse wheel or arrow keys to scroll)"
     },
 
     pt = { -- Portuguese translation
         MODCRASH = "%s Crashou!",
         SUSPECTEDMODS = "Possíveis Causas:\n",
         SUSPECTEDCONFLICTS = "Conflitos de Mods Prováveis:\n",
-        MODALLQUIT = "Desabilitar Mods",
-        MODONEQUIT = "Desativar Mod",
+        MODALLQUIT = "Desativar Todos e Recarregar",
+        MODONEQUIT = "Desativar Mod e Recarregar",
         RETURNTOMENU = "Voltar ao Menu",
         GAMERELOAD = "Recarregar Jogo",
         RECONNECT = "Reconectar",
@@ -69,7 +71,7 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         SCRIPTERRORQUIT = "Sair do Jogo",
         SCRIPTERRORMODWARNING = "Este erro pode ter ocorrido devido a um mod que você ativou!",
         MODFORUMS = "Fóruns do Mod",
-        MODQUIT = "Desativar Mods",
+        MODQUIT = "Desativar Mods e Recarregar",
         SCRIPTERRORRESTART = "Recarregar Salvar",
 
 
@@ -81,16 +83,18 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
 
 
 
-        SAVEPERISTENTMODS_SAVE = "Salvar Mods",
-        SAVEPERISTENTMODS_CLEAR = "Limpar mods salvos"
+        SAVEPERISTENTMODS_SAVE = "Reativar Auto: Desligado",
+        SAVEPERISTENTMODS_CLEAR = "Reativar Auto: Ligado",
+        CRASHCOUNT = "%s crashou %d vezes nos últimos 7 dias.",
+        SCROLLHINT = "Linhas %d-%d de %d (role com o mouse ou as setas)"
     },
 
     zh = {
         MODCRASH = "%s 崩溃!",
         SUSPECTEDMODS = "可能的原因:\n",
         SUSPECTEDCONFLICTS = "可能的Mod冲突:\n",
-        MODALLQUIT = "禁用所有模组",
-        MODONEQUIT = "关闭模组",
+        MODALLQUIT = "禁用全部并重载",
+        MODONEQUIT = "禁用该模组并重载",
         RETURNTOMENU = "返回到菜单页面",
         GAMERELOAD = "重新加载游戏",
         RECONNECT = "重新连接",
@@ -103,7 +107,7 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         SCRIPTERRORQUIT = "退出游戏",
         SCRIPTERRORMODWARNING = "此错误可能是由于您启用的模块导致的！",
         MODFORUMS = "模组论坛",
-        MODQUIT = "关闭模组",
+        MODQUIT = "禁用模组并重载",
         SCRIPTERRORRESTART = "保存并重新加载",
 
 
@@ -113,8 +117,10 @@ STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN = {
         TITLE_NORMALMODSDISABLED = "MOD被禁用！",
         NORMALMODSDISABLED = "你的MOD被禁用了，你想重新启用它们吗？",
 
-        SAVEPERISTENTMODS_SAVE = "保存已启用的mod",
-        SAVEPERISTENTMODS_CLEAR = "清除保存的mod"
+        SAVEPERISTENTMODS_SAVE = "自动重新启用：关",
+        SAVEPERISTENTMODS_CLEAR = "自动重新启用：开",
+        CRASHCOUNT = "%s 在过去 7 天内崩溃了 %d 次。",
+        SCROLLHINT = "第 %d-%d 行，共 %d 行（滚轮或方向键滚动）"
     },
 
 }

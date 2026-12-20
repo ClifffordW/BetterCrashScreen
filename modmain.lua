@@ -28,6 +28,8 @@ end
 modimport("scripts/strings")
 
 modimport("scripts/autoenable")
+modimport("scripts/crashhistory")
+modimport("scripts/modprofiles")
 
 modimport("scripts/autoreconnect")
 if GetModConfigData("ReduxCrashScreen") ~= "redux" then
@@ -36,6 +38,7 @@ else
 	modimport("scripts/errorwidget_redux")
 end
 modimport("scripts/logrelated_buttons")
+modimport("scripts/errorscroll")
 
 modimport("scripts/smallbonus")
 modimport("scripts/bcs_tutorial")
@@ -84,11 +87,12 @@ if not logsender_seen_autosendlogs then
 							local locationData = { sendlogs = true, wasseen = true }
 							local jsonString = GLOBAL.json.encode(locationData)
 
-							SimReset()
-
-							GLOBAL.TheSim:SetPersistentString("BetterCrashScreen_logsender", jsonString, false)
-
 							TheFrontEnd:PopScreen()
+
+							-- Save first: restarting before the write finished made this prompt come back.
+							GLOBAL.TheSim:SetPersistentString("BetterCrashScreen_logsender", jsonString, false, function()
+								SimReset()
+							end)
 						end,
 					},
 
@@ -109,18 +113,16 @@ if not logsender_seen_autosendlogs then
 	end)
 end
 
-DisplayError = function(error)
-	SetPause(true, "DisplayError")
-
-	if global_error_widget ~= nil then
-		return nil
-	end
+-- Builds our title / buttons / mod list for a crash. The game's own DisplayError still runs
+-- (along with every other mod's wrapper around it); we only swap what ends up on screen.
+local function BuildCrashScreen(error)
 
 	print(error) -- Failsafe since sometimes the error screen is no shown
 
 	local ingame = InGamePlay()
 
-	local errorheading = string.sub(error, 0, string.find(error, "\n") - 1)
+	error = tostring(error)
+	local errorheading = string.match(error, "^[^\n]*") or error
 
 	local modnames = ModManager:GetEnabledModNames()
 
@@ -222,13 +224,22 @@ DisplayError = function(error)
 
 		table.insert(buttons, {
 			text = disablemodsbuttonstr,
-			cb = function() -- Annoying that cb has no arguments, I would love to change the button's text when clicked.
-				disablemodsbuttonfn()
+			cb = function()
+				-- Snapshot the current setup first so it can be restored from Mod Profiles.
+				if GLOBAL.BCS_ModProfiles then
+					pcall(GLOBAL.BCS_ModProfiles.SnapshotBeforeCrash)
+				end
 
+				disablemodsbuttonfn()
+				KnownModIndex:Enable(modname) -- never disable ourselves
+
+				if InGamePlay() then
+					TheNet:Disconnect(true)
+				end
 				ForceAssetReset()
 				KnownModIndex:Save(function()
-					-- TheSim:ResetError()
-					-- SimReset()
+					TheSim:ResetError()
+					SimReset()
 				end)
 			end,
 		})
@@ -250,7 +261,7 @@ DisplayError = function(error)
 	local titlestr = (maincause ~= nil and #involvedmods > 0)
 			and string.format(
 				STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].MODCRASH,
-				maincausemodnamestr
+				(string.gsub(maincausemodnamestr, "%s+$", ""))
 			)
 		or STRINGS.UI.MAINSCREEN.MODFAILTITLE
 
@@ -258,7 +269,55 @@ DisplayError = function(error)
 			and ((maincause == nil or #othercauses == 0) and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SUSPECTEDMODS .. involvedmodnamesstr or STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SUSPECTEDCONFLICTS .. othercausesmodnamesstr)
 		or STRINGS.UI.MAINSCREEN.SCRIPTERRORMODWARNING .. modnamesstr
 
-	SetGlobalErrorWidget(titlestr, error, buttons, ANCHOR_LEFT, modstext, 20)
+	-- Crash history: remember who was blamed, and say so if it keeps happening.
+	local History = GLOBAL.BCS_CrashHistory
+	if History then
+		local blamed = maincause and { maincause } or involvedmods
+		pcall(History.Record, blamed)
+		local top = blamed[1]
+		local ok, n = pcall(History.Count, top, 7)
+		if top and ok and n >= 2 then
+			modstext = modstext
+				.. "\n"
+				.. string.format(
+					STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].CRASHCOUNT,
+					KnownModIndex:GetModFancyName(top),
+					n
+				)
+		end
+	end
+
+	return titlestr, buttons, modstext
+end
+
+-- Other mods (Mods In Menu, Redux UI, Interactable Cursor, ...) wrap DisplayError and call
+-- through, so we wrap it the same way instead of replacing it. While it runs, the call to
+-- SetGlobalErrorWidget gets our title/buttons; any other use of that function is untouched.
+do
+	local PrevDisplayError = GLOBAL.DisplayError
+	local PrevSetGlobalErrorWidget = GLOBAL.SetGlobalErrorWidget
+	local current_error = nil
+
+	GLOBAL.SetGlobalErrorWidget = function(title, text, buttons, texthalign, additionaltext, textsize, ...)
+		if current_error ~= nil and GLOBAL.global_error_widget == nil then
+			local ok, t, b, m = pcall(BuildCrashScreen, current_error)
+			if ok and t then
+				return PrevSetGlobalErrorWidget(t, text, b, ANCHOR_LEFT, m, 20, ...)
+			end
+			print("[BetterCrashScreen] crash screen failed, using the default one: " .. tostring(t))
+		end
+		return PrevSetGlobalErrorWidget(title, text, buttons, texthalign, additionaltext, textsize, ...)
+	end
+
+	GLOBAL.DisplayError = function(err, ...)
+		current_error = tostring(err)
+		local results = { pcall(PrevDisplayError, err, ...) }
+		current_error = nil
+		if not results[1] then
+			GLOBAL.error(results[2], 0)
+		end
+		return unpack(results, 2)
+	end
 end
 
 

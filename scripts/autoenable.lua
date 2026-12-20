@@ -12,7 +12,20 @@ do
 	_G = GLOBAL
 end
 
-local function HeyVSauceMichaelHere()
+-- This button is now an on/off switch: auto re-enable the active Mod Profiles pack.
+-- (Mod Profiles keeps BetterCrashScreen_EnabledMods in sync for the code below.)
+local function SaveModsToggle(was_on, cb)
+	local Profiles = GLOBAL.BCS_ModProfiles
+	if Profiles then
+		Profiles.SetAutoEnable(not was_on)
+	end
+	HeyVSauceMichaelHere()
+	if cb then
+		cb()
+	end
+end
+
+function HeyVSauceMichaelHere()
 	TheSim:GetPersistentString("BetterCrashScreen_EnabledMods", function(load_success, data)
 		if load_success and data ~= nil then
 			local status, bettercrashscr = pcall(function()
@@ -31,6 +44,7 @@ end
 --This code is so terrible, hopefully i will never be able to write this code again 这个代码太可怕了，希望我再也写不出这个代码了
 AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 	local TEXT_OFFSET = 100
+	HeyVSauceMichaelHere() -- refresh: Mod Profiles may have changed the active pack
 
 	local mymods_mim
 	local is_mim_enabled = KnownModIndex.IsMiMEnabled and true or false
@@ -77,7 +91,7 @@ AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 				bettercrashscr_mimenabledmods = tableexists_mim and {} or mymods_mim,
 			}
 			local jsonString = json.encode(locationData)
-			TheSim:SetPersistentString("BetterCrashScreen_EnabledMods", jsonString, false, function()
+			SaveModsToggle(tableexists, function()
 				self.saveperistentmods_big.text:SetString(
 					tableexists == true
 							and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_SAVE
@@ -89,7 +103,7 @@ AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 		self.saveperistentmods = self.root:AddChild(
 			TEMPLATES.IconButton(
 				"images/button_icons.xml",
-				"save.tex",
+				"refresh.tex",
 				tableexists == true
 						and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_CLEAR
 					or STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_SAVE,
@@ -120,7 +134,7 @@ AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 						bettercrashscr_mimenabledmods = tableexists_mim and {} or mymods_mim,
 					}
 					local jsonString = json.encode(locationData)
-					TheSim:SetPersistentString("BetterCrashScreen_EnabledMods", jsonString, false, function()
+					SaveModsToggle(tableexists, function()
 						self.saveperistentmods.text:SetString(
 							tableexists == true
 									and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_SAVE
@@ -158,7 +172,7 @@ AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 			self.saveperistentmods = self.mods_page.allmodsmenu:AddCustomItem(
 				TEMPLATES.IconButton(
 					"images/button_icons.xml",
-					"save.tex",
+					"refresh.tex",
 					tableexists == true
 							and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_CLEAR
 						or STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_SAVE,
@@ -189,7 +203,7 @@ AddClassPostConstruct("screens/redux/modsscreen", function(self, ...)
 							bettercrashscr_mimenabledmods = tableexists_mim and {} or mymods_mim,
 						}
 						local jsonString = json.encode(locationData)
-						TheSim:SetPersistentString("BetterCrashScreen_EnabledMods", jsonString, false, function()
+						SaveModsToggle(tableexists, function()
 							self.saveperistentmods:SetHoverText(
 								tableexists == true
 										and STRINGS.UI.MAINSCREEN.BETTERCRASHSCREEN[TUNING.BETTECRASHSCREEN_LANGUAGE].SAVEPERISTENTMODS_SAVE
@@ -255,15 +269,26 @@ AddClassPostConstruct("screens/redux/mainscreen", function(self, ...)
 		end
 
 		print(tableexists)
-		if not tableexists or (is_mim_enabled and not tableexists_mim) then
+		-- (a pack without Mods In Menu mods used to block the popup entirely)
+		if not tableexists then
 			return
 		end
 
-		local isenabled = nil
-		local isenabled_mim = nil
+		local isenabled = true -- all saved mods enabled?
+		local isenabled_mim = true
 		local autoenablemim = GetModConfigData("autoenablemim") == 1
 
 		local function EnableDemMods(v)
+			-- Prefer the Saved Mods pack: it also restores settings and Mods In Menu mods.
+			local Profiles = GLOBAL.BCS_ModProfiles
+			local pack = Profiles and Profiles.GetSavedMods()
+			if pack then
+				Profiles.Apply(pack, false)
+				KnownModIndex:Save()
+				TheSim:ResetError()
+				c_reset()
+				return
+			end
 			for _, v in pairs(bettercrashscr_enabledmods) do
 				if not KnownModIndex:DoesModExistAnyVersion(v) then
 					TheSim:SubscribeToMod(v)
@@ -286,21 +311,12 @@ AddClassPostConstruct("screens/redux/mainscreen", function(self, ...)
 			c_reset()
 		end
 		for _, v in pairs(bettercrashscr_enabledmods) do
-			isenabled = KnownModIndex:IsModEnabled(v)
+			isenabled = isenabled and KnownModIndex:IsModEnabled(v)
 		end
 		if is_mim_enabled then
 			for _, v in pairs(bettercrashscr_mimenabledmods) do
-				isenabled_mim = KnownModIndex:IsMiMEnabled(v)
+				isenabled_mim = isenabled_mim and KnownModIndex:IsMiMEnabled(v)
 			end
-		end
-
-		if
-			(not isenabled and GetModConfigData("autoapply") == 1)
-			or (GetModConfigData("autoapply_mim") == 1 and (is_mim_enabled and not isenabled_mim))
-		then
-			EnableDemMods(v)
-
-			return
 		end
 
 		if not isenabled or (is_mim_enabled and not isenabled_mim) then

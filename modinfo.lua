@@ -63,33 +63,11 @@ if config == true then
 	--Config
 	configuration_options = {
 
-		Title(en_zh("Mod Saving","保存模组"), "Saved Mod settings"),
-		{
-			name = "autoapply",
-			label = en_zh("Auto Enable Mods","自动启用Mod"),
-			hover = en_zh("Auto Enables Mods\n(Instead of Popup Dialog)","自动启用mod\n(而不是弹出对话框)"),
-			options = {
-				{ description = en_zh("Enabled","启用"), data = 1 },
-				{ description = en_zh("Disabled","禁用"), data = 0 },
-			},
-			default = 0,
-		},
-
-		{
-			name = "autoapply_mim",
-			label = en_zh("Auto Enable MiM Mods","自动启用MiM模组"),
-			hover = "Auto Enables Mods in Menu Mods\n(Instead of Popup Dialog)",
-			options = {
-				{ description = en_zh("Enabled","启用"), data = 1 },
-				{ description = en_zh("Disabled","禁用"), data = 0 },
-			},
-			default = 0,
-		},
-
+		Title(en_zh("Mod Profiles","模组配置档"), en_zh("Mod packs and auto re-enable","模组包与自动重新启用")),
 		{
 			name = "savemodspos",
-			label = en_zh("Save Mods Button Position","\"保存已启用的mod\"按钮位置"),
-			hover = en_zh("Changes position of Save Mods","设置\"保存已启用的mod\"的位置"),
+			label = en_zh("Auto Re-enable Button Position","\"自动重新启用\"按钮位置"),
+			hover = en_zh("Where the button that turns auto re-enabling your active mod pack on/off goes","设置开关\"自动重新启用当前模组包\"按钮的位置"),
 			options = {
 				{ description = en_zh("Top Left","左上角"), data = 1 },
 				{ description = en_zh("Next to Apply","\"应用\"按钮的左边"), data = 0 },
@@ -109,6 +87,30 @@ if config == true then
 				{ description = "中文", data = "zh"}
 			},
 			default = en_zh("en","zh"),
+		},
+
+		Title(en_zh("Reconnect","重新连接"), en_zh("Rejoining the server you crashed on","重新加入崩溃时所在的服务器")),
+		{
+			name = "autoreconnect_mode",
+			label = en_zh("Rejoin After Crash","崩溃后重新加入"),
+			hover = en_zh("Reconnect button only, or also ask to rejoin after any in-game crash","仅在点击重新连接时，或在任何游戏内崩溃后询问"),
+			options = {
+				{ description = en_zh("Ask","询问"), data = 1, hover = en_zh("Ask to rejoin after any in-game crash","任何游戏内崩溃后询问是否重新加入") },
+				{ description = en_zh("Button Only","仅按钮"), data = 0, hover = en_zh("Only after pressing Reconnect","仅在点击重新连接后") },
+			},
+			default = 1,
+		},
+		{
+			name = "autoreconnect_delay",
+			label = en_zh("Reconnect Countdown","重新连接倒计时"),
+			hover = en_zh("Seconds to wait (with a Cancel button) before rejoining","重新加入前等待的秒数（可取消）"),
+			options = {
+				{ description = en_zh("Instant","立即"), data = 0 },
+				{ description = "3s", data = 3 },
+				{ description = "5s", data = 5 },
+				{ description = "10s", data = 10 },
+			},
+			default = 5,
 		},
 
 		Title(en_zh("Crashscreen","崩溃页面"), en_zh("General Crashscreen Settings","崩溃页面设置")),
